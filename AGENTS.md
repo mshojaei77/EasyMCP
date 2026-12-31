@@ -1,0 +1,3 @@
+# Engineering instructions
+
+Read [README.md](README.md), [ROADMAP.md](ROADMAP.md) and [architecture](docs/ARCHITECTURE.md). Preserve current public commands and existing behavior until tested replacements exist. Implement focused vertical slices, verify actual dependency APIs, pin tested versions, prefer deterministic validation and independently authored fixtures. Do not fabricate test or benchmark results. Configured subprocess servers can execute local code, and remote servers can receive data. Only run reviewed commands and trusted servers with minimal privileges. Do not expose keys in inherited environment or tool traces. Current prototype lacks a verified permission gate and sandbox. Preserve MIT and third-party notices; avoid unrelated rewrites.

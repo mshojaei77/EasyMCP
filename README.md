@@ -1,169 +1,89 @@
-# EasyMCP
+# MCP Workbench
 
-EasyMCP is a flexible and beginner-friendly client for the Model Context Protocol (MCP). It allows you to connect to different types of MCP servers—SSE, NPX, and UV—so you can interact with various tools (e.g., file operations) and integrate with the OpenAI API for an enhanced chat experience.
+**Connect, inspect and experiment with MCP tools.**
 
-## Features
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-- **Multiple Server Support**  
-  - **SSE Servers:** Connect via Server-Sent Events using a server URL.
-  - **NPX Servers:** Launch servers using NPX commands (compatible with Windows and non-Windows systems).
-  - **UV Servers:** Run servers configured with UV commands.
-- **Dynamic Tool Integration:**  
-  The client automatically retrieves available tools from the connected server and uses them to process user queries.
-- **Interactive Chat Loop:**  
-  Type queries and let the client process responses using OpenAI and the available MCP tools.
-- **Configuration Management:**  
-  Easily add new server configurations with `add_server.py`, which updates the appropriate configuration file (e.g., `sse_servers.json`, `npx_servers.json`, or `uv_servers.json`).
+A lightweight Model Context Protocol client for server connections, tool discovery and AI-assisted tool interaction.
 
-## Prerequisites
+> Status: existing prototype under active refinement. Current features are based on source inspection; no fresh runtime tests were run for this documentation change.
 
-- **Python 3.10+** (for compatibility with `asyncio` and modern async features)
-- A valid OpenAI API key (set in your `.env` file)
-- Other API keys as needed for additional integrations
+## What it does
 
-## Installation
+MCP Workbench (formerly EasyMCP) is a terminal-based MCP client for connecting language models to tools. The existing implementation uses the Python MCP SDK and OpenAI, with local subprocess servers and legacy SSE connections.
 
-1. **Clone the repository:**
+| Capability | Current baseline |
+| --- | --- |
+| Local MCP servers | stdio, launched using NPX or UV configuration |
+| Remote MCP servers | SSE |
+| Tool interaction | Discover server tools and invoke them through an OpenAI-powered chat loop |
+| Configuration | JSON server lists and add_server.py |
+| Interface | Interactive terminal |
 
-   ```bash
-   git clone https://github.com/yourusername/EasyMCP.git
-   cd EasyMCP
-   ```
+A dedicated tool inspector, modern Streamable HTTP support, permission controls, tracing and replay are **planned**, not currently shipped.
 
-2. **Create a virtual environment and activate it:**
+## Quick start
 
-   On Windows:
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate
-   ```
+```bash
+git clone https://github.com/mshojaei77/EasyMCP.git
+cd EasyMCP
+python -m venv .venv
+```
 
-   On macOS/Linux:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+Activate the environment and run:
 
-3. **Install the required packages:**
+```bash
+python -m pip install -r requirements.txt
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Create a local `.env` file with your authorized provider credentials:
 
-4. **Set up your environment variables:**  
-   Rename the provided `.env.sample` to `.env` (or create your own `.env`) and fill in the necessary API keys and configurations.
+```dotenv
+OPENAI_API_KEY=your-key
+OPENAI_MODEL=gpt-4o
+```
 
-## Server Configuration Files
+The current default model is gpt-4o; use a model supported by your account. Do not commit credentials. Review configured servers before launching them: local server commands can execute code with your account's permissions, and remote endpoints may receive queries or tool arguments. Install NPX or UV only if your selected server requires it.
 
-EasyMCP uses several JSON configuration files to manage servers:
+```bash
+python main.py
+```
 
-- **sse_servers.json:** Contains configurations for SSE-based servers.  
-  Example:
-  ```json
-  {
-    "mcpServers": {
-      "@modelcontextprotocol/time": {
-        "url": "https://router.mcp.so/sse/pnabizm8lkazpr"
-      }
-    }
-  }
-  ```
+Choose a trusted server and enter a query. To add a server, inspect and use:
 
-- **npx_servers.json:** Contains configurations for NPX servers.  
-  Example:
-  ```json
-  {
-    "mcpServers": {
-      "filesystem": {
-        "command": "npx",
-        "args": [
-          "-y",
-          "@modelcontextprotocol/server-filesystem",
-          "C:\\Users\\lotus\\Documents\\llm_books_papers",
-          "C:\\Users\\lotus\\Documents\\llm_books_papers"
-        ]
-      }
-    }
-  }
-  ```
+```bash
+python add_server.py
+```
 
-- **uv_servers.json:** Contains configurations for UV servers.  
-  Example:
-  ```json
-  {
-    "mcpServers": {
-      "sqlite": {
-        "command": "uv",
-        "args": [
-          "--directory",
-          "parent_of_servers_repo/servers/src/sqlite",
-          "run",
-          "mcp-server-sqlite",
-          "--db-path",
-          "~/test.db"
-        ]
-      }
-    }
-  }
-  ```
+These are source-derived instructions, not a verified fresh installation. The existing SDK, SSE endpoints and provider calls may require compatibility updates. There is no verified bundled .env.sample file.
 
-## Usage
+## Architecture at a glance
 
-1. **Run the MCP Client:**
+```mermaid
+flowchart LR
+  A[Terminal query] --> B[OpenAI tool selection]
+  B --> C[MCP client session]
+  C --> D[Selected server]
+  D --> C
+  C --> B
+  B --> E[Response]
+```
 
-   ```bash
-   python main.py
-   ```
+The current client is not a sandbox or production-grade tool authorization system. Do not connect untrusted servers or give it sensitive filesystem, database or write access. Tool outputs are untrusted data.
 
-2. **Select a Server:**  
-   The client will load available servers from `sse_servers.json`, `npx_servers.json`, and `uv_servers.json`. When prompted, enter the corresponding number to select a server.
+## Project map
 
-3. **Interact With the Client:**  
-   Once connected, type your queries. For example:
-   - To read a PDF file: `read Build a Large Language Model.pdf`
-   - To use a file tool: `use read_file tool and read 2308.11432v5.pdf`
+- [main.py](main.py): connection lifecycle, tool invocation and chat.
+- [add_server.py](add_server.py): configuration helper.
+- [npx_servers.json](npx_servers.json), [uv_servers.json](uv_servers.json), [sse_servers.json](sse_servers.json): historical server definitions; inspect before use.
+- [pyproject.toml](pyproject.toml): existing project dependencies.
 
-   The client will guide you through constructing proper file paths based on the allowed directories provided by the MCP server.
+The intended repository slug is MCPWorkbench. The current clone URL and commands intentionally retain EasyMCP until the GitHub settings and package migration are complete.
 
-## Adding a New Server
+## Roadmap and contribution
 
-To add a new MCP server configuration:
-
-1. **Prepare your JSON configuration** for the new server.
-2. **Run `add_server.py`:**
-
-   ```bash
-   python add_server.py
-   ```
-
-   This script will:
-   - Detect the server type (NPX, UV, or default to SSE).
-   - Append the new configuration to the appropriate file (e.g., `npx_servers.json`, `uv_servers.json`, or `sse_servers.json`).
-
-## Example Files
-
-- **main.py:**  
-  The main entry point of the EasyMCP client. It handles server connections, the chat loop, and processing queries with OpenAI integration.
-
-- **add_server.py:**  
-  A script to add new MCP server configurations to the JSON files.
-
-- **.env:**  
-  Contains environment variables such as API keys and model configurations.
-
-- **requirements.txt:**  
-  Lists the project dependencies.  
-
-## Contributing
-
-Contributions are welcome! Please fork the repository and submit pull requests with detailed descriptions of your changes.
+See [ROADMAP.md](ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [evaluation](docs/EVALUATION.md), [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
-
-## Contact
-
-For questions or feature requests, feel free to open an issue in the GitHub repository.
-
-Happy coding!
+[MIT](LICENSE) for original project software and documentation. Third-party dependencies and source data retain applicable rights.
