@@ -1,4 +1,4 @@
-# MCP Workbench roadmap
+# EasyMCP roadmap
 
 Milestones are proposed, not released. Prioritize a verified vertical slice and measurable correctness before expanding scope.
 

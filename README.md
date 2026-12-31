@@ -1,4 +1,4 @@
-# MCP Workbench
+# EasyMCP
 
 **Connect, inspect and experiment with MCP tools.**
 
@@ -10,7 +10,7 @@ A lightweight Model Context Protocol client for server connections, tool discove
 
 ## What it does
 
-MCP Workbench (formerly EasyMCP) is a terminal-based MCP client for connecting language models to tools. The existing implementation uses the Python MCP SDK and OpenAI, with local subprocess servers and legacy SSE connections.
+EasyMCP is a terminal-based MCP client for connecting language models to tools. The existing implementation uses the Python MCP SDK and OpenAI, with local subprocess servers and legacy SSE connections.
 
 | Capability | Current baseline |
 | --- | --- |
@@ -78,7 +78,7 @@ The current client is not a sandbox or production-grade tool authorization syste
 - [npx_servers.json](npx_servers.json), [uv_servers.json](uv_servers.json), [sse_servers.json](sse_servers.json): historical server definitions; inspect before use.
 - [pyproject.toml](pyproject.toml): existing project dependencies.
 
-The intended repository slug is MCPWorkbench. The current clone URL and commands intentionally retain EasyMCP until the GitHub settings and package migration are complete.
+The repository and product name are EasyMCP. Existing package identifiers and commands remain unchanged.
 
 ## Roadmap and contribution
 

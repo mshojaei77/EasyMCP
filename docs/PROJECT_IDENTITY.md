@@ -1,6 +1,6 @@
 # Project identity
 
-Name: MCP Workbench
+Name: EasyMCP
 
 GitHub description: A lightweight Model Context Protocol client for server connections, tool discovery and AI-assisted tool interaction.
 
